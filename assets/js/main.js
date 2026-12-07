@@ -56,17 +56,30 @@
   const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const tagList = (tags = []) => (tags.length ? `<ul class="tags">${tags.map((t) => `<li class="tag">${esc(t)}</li>`).join("")}</ul>` : "");
   const link = (id) => D.links.find((l) => l.id === id);
-  const socials = () => D.links.filter((l) => l.kind === "social");
+  const profiles = () => D.links.filter((l) => l.id !== "email"); // data.js order; LeetCode first
   const initials = D.profile.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const a = (url, text, attrs = "") => `<a href="${esc(url)}"${ext(url)}${attrs}>${text}</a>`;
+  const mainBadge = (l) => (l.main ? ` <span class="pill">Main profile</span>` : "");
 
   // GitHub's language colours, for the little dot on project cards.
   const LANG = { Go: "#00ADD8", "C++": "#f34b7d", C: "#555555", TypeScript: "#3178c6", JavaScript: "#f1e05a", Python: "#3572A5", Rust: "#dea584" };
 
   // Pinned projects keep their data.js order (= GitHub pin order); the rest follow, newest first.
   const pinIndex = (p) => (p.pinned ? D.projects.indexOf(p) : Infinity);
-  const projectOrder = (a, b) => pinIndex(a) - pinIndex(b) || byDateDesc(a, b);
+  const projectOrder = (x, y) => pinIndex(x) - pinIndex(y) || byDateDesc(x, y);
   // Upcoming articles first, then newest first.
-  const articleOrder = (a, b) => (b.upcoming ? 1 : 0) - (a.upcoming ? 1 : 0) || byDateDesc(a, b);
+  const articleOrder = (x, y) => (y.upcoming ? 1 : 0) - (x.upcoming ? 1 : 0) || byDateDesc(x, y);
+
+  // One list layout for the whole site: a narrow key column (date, label) and the content.
+  const row = (key, body, cls = "") => `<li class="row reveal${cls ? " " + cls : ""}"><span class="row-key">${key}</span><div class="row-body">${body}</div></li>`;
+  const rows = (items) => `<ul class="rows">${items.join("")}</ul>`;
+  const label = (text) => `<p class="list-label">${esc(text)}</p>`;
+
+  // One link style for every profile link (hero, footer).
+  const profileLinks = (list, cls = "") =>
+    `<ul class="profile-links${cls ? " " + cls : ""}">${list
+      .map((l) => `<li>${a(l.url, `${ICONS[l.id] || ""}<span>${esc(l.label)}</span>`)}</li>`)
+      .join("")}</ul>`;
 
   const page = document.body.dataset.page;
   const isHome = page === "home";
@@ -76,19 +89,24 @@
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } },
+    del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } },
   };
 
   /* ----------------------------------------------------------- THEME */
+  // Light by default. Only an explicit choice made with the toggle is remembered.
+  // (The key was renamed from "theme" so choices saved by older versions don't apply.)
+  const THEME_KEY = "site-theme";
+  store.del("theme");
   const root = document.documentElement;
   function applyTheme(t) {
     root.setAttribute("data-theme", t);
     const meta = $('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", t === "dark" ? "#121211" : "#f7f6f2");
   }
-  applyTheme(store.get("theme") || "light"); // light by default; the toggle's saved choice wins
+  applyTheme(store.get(THEME_KEY) === "dark" ? "dark" : "light");
 
   /* -------------------------------------------------- EMPTY SECTIONS */
-  // Remove home sections whose data is empty, so nav and layout stay honest.
+  // Remove home sections whose data is empty, so nav and numbering stay honest.
   if (!D.hackathons?.length) $("#hackathons")?.remove();
   if (!D.links.some((l) => l.kind === "cp")) $("#problem-solving")?.remove();
   if (!D.updates?.length) $("#updates")?.remove();
@@ -123,7 +141,7 @@
 
     $("#theme-toggle").addEventListener("click", () => {
       const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      store.set("theme", next);
+      store.set(THEME_KEY, next);
       applyTheme(next);
     });
     const navEl = $("#site-nav");
@@ -148,30 +166,23 @@
     const p = D.profile;
     const email = link("email");
     const paras = (Array.isArray(p.intro) ? p.intro : [p.intro]).map((t) => `<p>${t}</p>`).join("");
-    const company = p.company
-      ? ` at ${p.companyUrl ? `<a href="${esc(p.companyUrl)}"${ext(p.companyUrl)}>${esc(p.company)}</a>` : esc(p.company)}`
-      : "";
-
     const facts = [
       ["Based in", esc(p.location)],
-      p.company ? ["Currently", `${esc(p.role)}, ${esc(p.company)}`] : null,
+      p.company ? ["Currently", `${esc(p.role)} at ${p.companyUrl ? a(p.companyUrl, esc(p.company)) : esc(p.company)}`] : null,
       p.openTo ? ["Open to", esc(p.openTo)] : null,
     ].filter(Boolean);
 
     el.innerHTML = `
       <div class="hero-text">
-        <p class="eyebrow reveal">${esc(p.role)}${company}</p>
+        <p class="eyebrow reveal">${esc(p.role)}${p.focus ? ` · ${esc(p.focus)}` : ""}</p>
         <h1 class="reveal">${esc(p.name)}</h1>
         <p class="lede reveal">${esc(p.lede || "")}</p>
-        <div class="hero-intro reveal">${paras}</div>
+        <div class="prose hero-intro reveal">${paras}</div>
         <div class="hero-actions reveal">
           ${email ? `<a class="btn primary" href="${esc(email.url)}">${ICONS.email}Get in touch</a>` : ""}
-          <a class="btn" href="${base}#projects">See my work ${ICONS.arrowRight}</a>
           ${p.resume ? `<a class="btn" href="${esc(p.resume)}" download>${ICONS.download}Résumé</a>` : ""}
         </div>
-        <ul class="hero-links reveal" aria-label="Profiles">
-          ${socials().filter((l) => l.id !== "email").map((l) => `<li><a href="${esc(l.url)}"${ext(l.url)} id="hero-${l.id}">${ICONS[l.id] || ""}<span>${esc(l.label)}</span></a></li>`).join("")}
-        </ul>
+        <div class="reveal">${profileLinks(profiles(), "hero-profiles")}</div>
       </div>
       <aside class="hero-aside reveal" aria-label="At a glance">
         <figure class="portrait">
@@ -179,7 +190,7 @@
                onerror="this.onerror=null;this.src='https://github.com/${esc(link("github")?.handle || "")}.png'">
         </figure>
         <dl class="facts">
-          ${facts.map(([k, v], i) => `<div${i === facts.length - 1 && p.openTo ? ' class="open"' : ""}><dt>${k}</dt><dd>${v}</dd></div>`).join("")}
+          ${facts.map(([k, v]) => `<div${k === "Open to" ? ' class="open"' : ""}><dt>${k}</dt><dd>${v}</dd></div>`).join("")}
         </dl>
       </aside>`;
   }
@@ -188,50 +199,42 @@
   function renderUpdates() {
     const el = $("#updates-list");
     if (!el) return;
-    el.innerHTML = [...D.updates]
-      .sort(byDateDesc)
-      .map((u) => `<li class="reveal"><time datetime="${esc(u.date)}">${fmtDate(u.date)}</time><p>${u.text}</p></li>`)
-      .join("");
+    el.innerHTML = rows(
+      [...D.updates].sort(byDateDesc).map((u) => row(`<time datetime="${esc(u.date)}">${fmtDate(u.date)}</time>`, `<p>${u.text}</p>`))
+    );
   }
 
   /* ---------------------------------------------- EXPERIENCE + SKILLS */
   function renderExperience() {
     const el = $("#experience-list");
     if (!el) return;
-    const roles = D.experience.map((x) => {
-      const org = x.url ? `<a href="${esc(x.url)}"${ext(x.url)}>${esc(x.company)}</a>` : esc(x.company);
+    const work = D.experience.map((x) => {
+      const org = x.url ? a(x.url, esc(x.company)) : esc(x.company);
       const points = (x.points || []).filter(Boolean);
-      return `<li class="entry reveal${x.end ? "" : " current"}">
-        <span class="entry-when">${range(x.start, x.end)}</span>
-        <div class="entry-body">
-          <h3>${esc(x.role)} <span class="at">at</span> <span class="org">${org}</span></h3>
-          ${x.summary || x.location ? `<p class="entry-sub">${[x.summary, x.location].filter(Boolean).map(esc).join(" · ")}</p>` : ""}
-          ${points.length ? `<ul class="entry-points">${points.map((pt) => `<li>${pt}</li>`).join("")}</ul>` : ""}
-          ${tagList(x.tags)}
-        </div>
-      </li>`;
+      const sub = [x.summary, x.location].filter(Boolean).map(esc).join(" · ");
+      return row(
+        range(x.start, x.end),
+        `<h3>${esc(x.role)} <span class="muted">at</span> ${org}</h3>
+         ${sub ? `<p class="row-note">${sub}</p>` : ""}
+         ${points.length ? `<ul class="row-points">${points.map((pt) => `<li>${pt}</li>`).join("")}</ul>` : ""}
+         ${tagList(x.tags)}`,
+        x.end ? "" : "current"
+      );
     });
-    const edu = (D.education || []).map((e) => {
-      const school = e.school ? (e.url ? `<a href="${esc(e.url)}"${ext(e.url)}>${esc(e.school)}</a>` : esc(e.school)) : "";
-      return `<li class="entry edu reveal">
-        <span class="entry-when">${esc(e.start)} – ${esc(e.end)}</span>
-        <div class="entry-body">
-          <h3>${esc(e.degree)}</h3>
-          ${school ? `<p class="entry-sub">${school}</p>` : ""}
-          ${e.details ? `<p class="entry-sub">${esc(e.details)}</p>` : ""}
-        </div>
-      </li>`;
-    });
-    el.innerHTML =
-      `<p class="list-label">Work</p><ol class="entries">${roles.join("")}</ol>` +
-      (edu.length ? `<p class="list-label">Education</p><ol class="entries">${edu.join("")}</ol>` : "");
+    const edu = (D.education || []).map((e) =>
+      row(
+        `${esc(e.start)} – ${esc(e.end)}`,
+        `<h3>${esc(e.degree)}</h3>
+         ${e.school ? `<p class="row-note">${e.url ? a(e.url, esc(e.school)) : esc(e.school)}</p>` : ""}
+         ${e.details ? `<p class="row-note">${esc(e.details)}</p>` : ""}`
+      )
+    );
+    const skills = (D.skills || []).map((g) => row(esc(g.group), `<p class="inline-list">${g.items.map((i) => `<span>${esc(i)}</span>`).join("")}</p>`));
 
-    const sk = $("#skills");
-    if (sk && D.skills?.length) {
-      sk.innerHTML = `<p class="list-label">Toolbox</p><dl class="toolbox">${D.skills
-        .map((g) => `<div class="reveal"><dt>${esc(g.group)}</dt><dd>${g.items.map((i) => `<span>${esc(i)}</span>`).join("")}</dd></div>`)
-        .join("")}</dl>`;
-    }
+    el.innerHTML =
+      label("Work") + rows(work) +
+      (edu.length ? label("Education") + rows(edu) : "") +
+      (skills.length ? label("Toolbox") + rows(skills) : "");
   }
 
   /* ---------------------------------------------------------- PROJECTS */
@@ -240,8 +243,8 @@
 
   const projectCard = (p) => `
     <article class="card reveal" id="project-${slug(p.title)}">
-      <div class="card-top">${lang(p)}${p.status ? `<span class="status">${esc(p.status)}</span>` : ""}<span class="card-date">${fmtDate(p.date)}</span></div>
-      <h3><a class="stretched" href="${esc(p.url)}"${ext(p.url)}>${esc(p.title)}</a><span class="arrow">${ICONS.external}</span></h3>
+      <div class="card-top">${lang(p)}${p.status ? `<span class="pill">${esc(p.status)}</span>` : ""}<span class="card-date">${fmtDate(p.date)}</span></div>
+      <h3>${a(p.url, esc(p.title), ' class="stretched"')}</h3>
       ${p.tagline ? `<p class="tagline">${esc(p.tagline)}</p>` : ""}
       <p class="desc">${esc(p.description)}</p>
       <div class="card-foot">
@@ -251,14 +254,14 @@
     </article>`;
 
   const featureCard = (p) => `
-    <article class="feature reveal" id="project-${slug(p.title)}">
+    <article class="card feature reveal" id="project-${slug(p.title)}">
       <div class="feature-main">
-        <div class="card-top"><span class="kicker">Featured</span>${lang(p)}<span class="card-date">${fmtDate(p.date)}</span></div>
-        <h3><a class="stretched" href="${esc(p.url)}"${ext(p.url)}>${esc(p.title)}</a><span class="arrow">${ICONS.external}</span></h3>
+        <div class="card-top"><span class="pill">Featured</span>${lang(p)}<span class="card-date">${fmtDate(p.date)}</span></div>
+        <h3>${a(p.url, esc(p.title), ' class="stretched"')}</h3>
         ${p.tagline ? `<p class="tagline">${esc(p.tagline)}</p>` : ""}
         <p class="desc">${esc(p.description)}</p>
-        ${p.highlights?.length ? `<ul class="feature-points">${p.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
-        ${tagList(p.tags)}
+        ${p.highlights?.length ? `<ul class="row-points">${p.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
+        <div class="card-foot">${tagList(p.tags)}</div>
       </div>
       ${
         p.stats?.length
@@ -272,30 +275,18 @@
     </article>`;
 
   /* ---------------------------------------------------------- WRITING */
-  const postRow = (a) => `
-    <li class="post reveal">
-      <a class="post-link" href="${esc(a.url)}"${ext(a.url)}>
-        ${a.upcoming || !a.date ? `<span class="post-when soon">Coming soon</span>` : `<time class="post-when" datetime="${esc(a.date)}">${fmtDate(a.date, "long")}</time>`}
-        <div>
-          <h3>${esc(a.title)}</h3>
-          ${a.description ? `<p>${esc(a.description)}</p>` : ""}
-          ${tagList(a.tags)}
-        </div>
-        <span class="arrow">${ICONS.external}</span>
-      </a>
-    </li>`;
+  const postRow = (x) =>
+    row(
+      x.upcoming || !x.date ? "Coming soon" : `<time datetime="${esc(x.date)}">${fmtDate(x.date, "long")}</time>`,
+      `<h3>${a(x.url, esc(x.title))}</h3>
+       ${x.description ? `<p class="row-note">${esc(x.description)}</p>` : ""}
+       ${tagList(x.tags)}`,
+      x.upcoming || !x.date ? "soon" : ""
+    );
 
-  function substackCard() {
+  function substackRow() {
     const s = link("substack");
-    if (!s) return `<div class="empty">First article coming soon.</div>`;
-    return `<div class="newsletter reveal">
-      <span class="newsletter-icon">${ICONS.substack}</span>
-      <div>
-        <h3>Deep-dives on engineering, systems and AI</h3>
-        <p>Long-form notes on the things I build: caching and load tests, kernel networking with eBPF, and what it takes to make AI agents dependable. Published on Substack.</p>
-      </div>
-      <a class="btn primary" href="${esc(s.url)}"${ext(s.url)}>Read on Substack ${ICONS.external}</a>
-    </div>`;
+    return s ? row("Substack", `<p>${a(s.url, `substack.com/@${esc(s.handle)}`)}</p><p class="row-note">New articles are published here.</p>`) : "";
   }
 
   function renderHomeLists() {
@@ -315,9 +306,7 @@
     const pl = $("#writing-list");
     if (pl) {
       const all = [...D.articles].sort(articleOrder);
-      pl.innerHTML = all.length
-        ? `<ul class="post-list">${all.slice(0, 5).map(postRow).join("")}</ul><div class="writing-cta">${substackCard()}</div>`
-        : substackCard();
+      pl.innerHTML = rows([...all.slice(0, 5).map(postRow), substackRow()]);
       const more = $("#writing-all");
       if (more) {
         more.querySelector(".count").textContent = all.length;
@@ -328,73 +317,49 @@
 
   /* --------------------------------------------------- PROBLEM SOLVING */
   function renderProblemSolving() {
-    const el = $("#cp-grid");
+    const el = $("#cp-list");
     if (!el) return;
     const cp = D.links.filter((l) => l.kind === "cp");
     const repo = D.projects.find((p) => (p.tags || []).includes("Competitive Programming"));
-    el.innerHTML =
-      cp
-        .map(
-          (l) => `<a class="cp-card reveal" href="${esc(l.url)}"${ext(l.url)} id="cp-${l.id}">
-            <span class="cp-icon">${ICONS[l.id] || ""}</span>
-            <span class="cp-text"><strong>${esc(l.label)}</strong><span>${esc(l.stat || "@" + l.handle)}</span></span>
-            <span class="arrow">${ICONS.external}</span>
-          </a>`
-        )
-        .join("") +
-      (repo
-        ? `<a class="cp-card reveal" href="${esc(repo.url)}"${ext(repo.url)} id="cp-repo">
-            <span class="cp-icon">${ICONS.github}</span>
-            <span class="cp-text"><strong>${esc(repo.title)}</strong><span>DSA · CSES · contest solutions</span></span>
-            <span class="arrow">${ICONS.external}</span>
-          </a>`
-        : "");
+    el.innerHTML = rows([
+      ...cp.map((l) => row(esc(l.label), `<p>${a(l.url, `@${esc(l.handle)}`)}${mainBadge(l)}</p>${l.stat ? `<p class="row-note">${esc(l.stat)}</p>` : ""}`)),
+      repo ? row("GitHub", `<p>${a(repo.url, esc(repo.title))}</p><p class="row-note">DSA implementations, CSES problem-set and contest solutions.</p>`) : "",
+    ]);
   }
 
   /* ------------------------------------------------------ HACKATHONS */
   function renderHackathons() {
     const el = $("#hackathon-list");
     if (!el) return;
-    const cls = (r = "") => (/win|1st|first|champion/i.test(r) ? "win" : /final|runner|2nd|3rd|top/i.test(r) ? "final" : "");
-    el.innerHTML = [...D.hackathons]
-      .sort(byDateDesc)
-      .map(
-        (h) => `<li class="entry reveal">
-          <span class="entry-when">${fmtDate(h.date)}</span>
-          <div class="entry-body">
-            <h3>${h.url ? `<a href="${esc(h.url)}"${ext(h.url)}>${esc(h.name)}</a>` : esc(h.name)}${h.organizer ? ` <span class="at">· ${esc(h.organizer)}</span>` : ""}</h3>
-            <p class="entry-sub">${h.project ? `<strong>${esc(h.project)}</strong> — ` : ""}${esc(h.description)}</p>
-            ${tagList(h.tags)}
-          </div>
-          ${h.result ? `<span class="badge ${cls(h.result)}">${ICONS.trophy}${esc(h.result)}</span>` : ""}
-        </li>`
+    el.innerHTML = rows(
+      [...D.hackathons].sort(byDateDesc).map((h) =>
+        row(
+          fmtDate(h.date),
+          `<h3>${h.url ? a(h.url, esc(h.name)) : esc(h.name)}${h.organizer ? ` <span class="muted">· ${esc(h.organizer)}</span>` : ""}${h.result ? ` <span class="pill">${esc(h.result)}</span>` : ""}</h3>
+           <p class="row-note">${h.project ? `<strong>${esc(h.project)}</strong> — ` : ""}${esc(h.description)}</p>
+           ${tagList(h.tags)}`
+        )
       )
-      .join("");
+    );
   }
 
   /* ---------------------------------------------------------- CONTACT */
   function renderContact() {
-    const el = $("#contact-card");
+    const el = $("#contact-list");
     if (!el) return;
     const email = link("email");
-    const others = socials().filter((l) => l.id !== "email");
-    el.innerHTML = `
-      <p class="eyebrow">Contact</p>
-      <h2 id="contact-title">Let's build something <em>reliable</em>.</h2>
-      <p class="contact-copy">I'm always happy to talk about backend architecture, distributed systems, eBPF or AI agents, whether it's a role, a collaboration or just a good technical conversation.</p>
-      ${
-        email
-          ? `<div class="email-row">
-              <a class="email-big" id="contact-email" href="${esc(email.url)}">${esc(email.handle)}</a>
+    el.innerHTML = rows([
+      email
+        ? row(
+            "Email",
+            `<p class="email-line">${a(email.url, esc(email.handle), ' id="contact-email"')}
               <button class="icon-btn copy-btn" type="button" id="copy-email" data-copy="${esc(email.handle)}" aria-label="Copy email address" title="Copy email">${ICONS.copy}</button>
-              <span class="copy-status" role="status" aria-live="polite"></span>
-            </div>`
-          : ""
-      }
-      <ul class="contact-links">
-        ${others.map((l) => `<li><a href="${esc(l.url)}"${ext(l.url)} id="contact-${l.id}">${ICONS[l.id] || ""}<span>${esc(l.label)}</span><small>${esc(l.handle)}</small></a></li>`).join("")}
-        ${D.profile.resume ? `<li><a href="${esc(D.profile.resume)}" id="contact-resume" download>${ICONS.download}<span>Résumé</span><small>PDF</small></a></li>` : ""}
-      </ul>`;
+              <span class="copy-status" role="status" aria-live="polite"></span></p>`
+          )
+        : "",
+      ...profiles().map((l) => row(esc(l.label), `<p>${a(l.url, `@${esc(l.handle)}`, ` id="contact-${l.id}"`)}${mainBadge(l)}</p>`)),
+      D.profile.resume ? row("Résumé", `<p>${a(D.profile.resume, "Download PDF", ' id="contact-resume" download')}</p>`) : "",
+    ]);
 
     const btn = $("#copy-email");
     btn?.addEventListener("click", async () => {
@@ -427,11 +392,9 @@
     if (!el) return;
     el.innerHTML = `
       <div class="container footer-inner">
-        <p>© ${new Date().getFullYear()} ${esc(D.profile.name)} <span class="sep">·</span> ${esc(D.profile.location)}</p>
-        <ul class="footer-icons" aria-label="Profiles">
-          ${D.links.map((l) => `<li><a href="${esc(l.url)}"${ext(l.url)} aria-label="${esc(l.label)}" title="${esc(l.label)}">${ICONS[l.id] || ""}</a></li>`).join("")}
-        </ul>
-        <p class="footer-note">Hand-built with HTML, CSS &amp; JS · Hosted on <a href="https://pages.github.com" target="_blank" rel="noopener">GitHub Pages</a></p>
+        <p>© ${new Date().getFullYear()} ${esc(D.profile.name)} · ${esc(D.profile.location)}</p>
+        ${profileLinks(profiles(), "footer-profiles")}
+        <p class="footer-note">Hand-built with HTML, CSS &amp; JS · Hosted on ${a("https://pages.github.com", "GitHub Pages")}</p>
       </div>`;
 
     const top = document.createElement("button");
@@ -450,10 +413,12 @@
     if (!listEl) return;
     const items = kind === "projects" ? [...D.projects].sort(projectOrder) : [...D.articles].sort(articleOrder);
     const toolbar = $(".toolbar");
+    const render = (list) =>
+      kind === "projects" ? `<div class="card-grid">${list.map(projectCard).join("")}</div>` : rows([...list.map(postRow), substackRow()]);
 
+    if (toolbar) toolbar.hidden = items.length < 3; // filters only help once there are a few items
     if (!items.length) {
-      if (toolbar) toolbar.hidden = true;
-      listEl.innerHTML = kind === "writing" ? substackCard() : `<div class="empty">Nothing here yet.</div>`;
+      listEl.innerHTML = kind === "writing" ? rows([substackRow()]) : `<div class="empty">Nothing here yet.</div>`;
       return observeReveals();
     }
 
@@ -463,13 +428,12 @@
     const minCount = items.length > 6 ? 2 : 1;
     const tags = Object.keys(tagCounts)
       .filter((t) => tagCounts[t] >= minCount)
-      .sort((a, b) => tagCounts[b] - tagCounts[a] || a.localeCompare(b));
+      .sort((x, y) => tagCounts[y] - tagCounts[x] || x.localeCompare(y));
 
     const params = new URLSearchParams(location.search);
     let active = params.get("tag") || "";
     let query = params.get("q") || "";
 
-    if (toolbar) toolbar.hidden = items.length < 3; // filters only help once there are a few items
     const search = $("#search");
     const tagBar = $("#tag-filter");
     const count = $("#result-count");
@@ -488,13 +452,7 @@
       });
       tagBar.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tag === active)));
       count.textContent = `${filtered.length} of ${items.length} ${kind === "projects" ? "projects" : "articles"}${active ? ` · ${active}` : ""}`;
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="empty">Nothing matches that filter.</div>`;
-      } else if (kind === "projects") {
-        listEl.innerHTML = `<div class="card-grid">${filtered.map(projectCard).join("")}</div>`;
-      } else {
-        listEl.innerHTML = `<ul class="post-list">${filtered.map(postRow).join("")}</ul><div class="writing-cta">${substackCard()}</div>`;
-      }
+      listEl.innerHTML = filtered.length ? render(filtered) : `<div class="empty">Nothing matches that filter.</div>`;
       const sp = new URLSearchParams();
       if (active) sp.set("tag", active);
       if (query) sp.set("q", query);
@@ -550,7 +508,7 @@
       if (isHome && sections.length) {
         let cur = "";
         for (const s of sections) if (s.getBoundingClientRect().top < 140) cur = s.id;
-        navLinks.forEach((a) => a.classList.toggle("active", a.dataset.section === cur));
+        navLinks.forEach((n) => n.classList.toggle("active", n.dataset.section === cur));
       }
       ticking = false;
     }
