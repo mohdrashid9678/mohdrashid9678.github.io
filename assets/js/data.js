@@ -29,13 +29,15 @@ window.PORTFOLIO = {
     resume: "assets/Mohd_Rashid_Resume.pdf", // leave "" to hide the résumé buttons
     // Shown as a small "open to" note in the hero. Set to "" to hide.
     openTo: "Backend, Platform, Distributed Systems & AI Engineering roles",
+    // Small line above the name, after the role.
+    focus: "Backend & Distributed Systems",
     // Large opening line under the name.
-    lede: "I work on backend systems and AI agents.",
+    lede: "I build backend and distributed systems.",
     // Body paragraphs (HTML allowed). Keep it plain and factual.
     intro: [
-      "I'm a software engineer at Robonito, where I work on a no-code test automation platform for mobile, web and API testing. I build its backend services and the LangGraph agents that turn written instructions into test steps.",
-      "I'm interested in scalable backend systems, distributed systems and reliable AI agents. I mainly use Go and TypeScript, with PostgreSQL, Redis and AWS, and in side projects I also write C and eBPF.",
-      'I love solving algorithm problems on <a href="https://atcoder.jp/users/mohdrashid9678" target="_blank" rel="noopener noreferrer">AtCoder</a> and <a href="https://leetcode.com/u/rashidalam9678/" target="_blank" rel="noopener noreferrer">LeetCode</a>. I also write on <a href="https://substack.com/@rashidalam9678" target="_blank" rel="noopener noreferrer">Substack</a>.',
+      "I'm a backend-focused software engineer. I work on APIs, distributed systems, databases and the cloud infrastructure they run on, and I'm interested in how systems scale and stay reliable.",
+      "I mainly write Go and TypeScript. I use PostgreSQL, Redis and MongoDB for data, and deploy on AWS (EC2, ECS, ALB, VPC) with Docker and Nginx. In side projects I also write C and eBPF, and build AI agents.",
+      'I love programming and solving algorithm problems, mostly on <a href="https://leetcode.com/u/rashidalam9678/" target="_blank" rel="noopener noreferrer">LeetCode</a> and also on <a href="https://atcoder.jp/users/mohdrashid9678" target="_blank" rel="noopener noreferrer">AtCoder</a>. I currently work at <a href="https://robonito.com" target="_blank" rel="noopener noreferrer">Robonito</a>.',
     ],
   },
 
@@ -219,15 +221,17 @@ window.PORTFOLIO = {
   hackathons: [],
 
   /* ---------------------------------------------------------- LINKS */
-  // kind "social" → hero, contact & footer. kind "cp" → Problem solving section.
-  // `stat` (optional) shows under a CP profile, e.g. "Rating 1650 · Knight".
+  // Shown in this order in the hero, Contact and footer (email is shown on its own).
+  // kind "cp" also lists the profile under Problem solving.
+  // `main: true` marks the main profile. `stat` (optional) shows next to a CP
+  // profile, e.g. "Rating 1650 · Knight".
   links: [
+    { id: "leetcode", label: "LeetCode", handle: "rashidalam9678", url: "https://leetcode.com/u/rashidalam9678/", kind: "cp", main: true, stat: "" },
     { id: "github", label: "GitHub", handle: "mohdrashid9678", url: "https://github.com/mohdrashid9678", kind: "social" },
     { id: "linkedin", label: "LinkedIn", handle: "rashidalam9678", url: "https://www.linkedin.com/in/rashidalam9678/", kind: "social" },
-    { id: "x", label: "X", handle: "@rashidalam9678", url: "https://x.com/rashidalam9678", kind: "social" },
-    { id: "substack", label: "Substack", handle: "@rashidalam9678", url: "https://substack.com/@rashidalam9678", kind: "social" },
-    { id: "email", label: "Email", handle: "mohdrashidalam786@gmail.com", url: "mailto:mohdrashidalam786@gmail.com", kind: "social" },
-    { id: "leetcode", label: "LeetCode", handle: "rashidalam9678", url: "https://leetcode.com/u/rashidalam9678/", kind: "cp", stat: "" },
     { id: "atcoder", label: "AtCoder", handle: "mohdrashid9678", url: "https://atcoder.jp/users/mohdrashid9678", kind: "cp", stat: "" },
+    { id: "x", label: "X", handle: "rashidalam9678", url: "https://x.com/rashidalam9678", kind: "social" },
+    { id: "substack", label: "Substack", handle: "rashidalam9678", url: "https://substack.com/@rashidalam9678", kind: "social" },
+    { id: "email", label: "Email", handle: "mohdrashidalam786@gmail.com", url: "mailto:mohdrashidalam786@gmail.com", kind: "social" },
   ],
 };

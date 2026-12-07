@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mohd Rashid — Software Engineer · Backend, Distributed Systems & AI Agents</title>
-  <meta name="description" content="Mohd Rashid — software engineer at Robonito building no-code test automation, LangGraph AI agents and distributed systems in Go, plus kernel-level networking with eBPF/XDP.">
+  <meta name="description" content="Mohd Rashid — backend-focused software engineer working on APIs, distributed systems, databases and AWS, mostly in Go and TypeScript. Projects, experience and writing.">
   <meta name="author" content="Mohd Rashid">
   <meta name="theme-color" content="#f7f6f2">
   <link rel="canonical" href="https://mohdrashid9678.github.io/">
 
   <meta property="og:type" content="profile">
   <meta property="og:title" content="Mohd Rashid — Software Engineer">
-  <meta property="og:description" content="Backend, distributed systems, eBPF and AI agents. xlink (50K+ req/s), XDP-LB, io-profiler and more.">
+  <meta property="og:description" content="Backend engineer: APIs, distributed systems, databases and AWS. Projects include xlink, XDP-LB and io-profiler.">
   <meta property="og:url" content="https://mohdrashid9678.github.io/">
   <meta property="og:image" content="https://avatars.githubusercontent.com/u/174307556?v=4&s=400">
   <meta name="twitter:card" content="summary">
@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="assets/css/style.css">
   <script>
     /* light by default; a saved choice from the toggle wins. Set before paint to avoid a flash. */
-    (function () { try { var t = localStorage.getItem("theme") || "light"; document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+    (function () { try { var t = localStorage.getItem("site-theme") || "light"; document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
   </script>
   <script type="application/ld+json">
     {
@@ -56,80 +56,75 @@
     <!-- Hero (rendered from data.js; the markup below is the no-JS fallback) -->
     <section class="hero container" id="hero" aria-label="Introduction">
       <div class="hero-text">
-        <p class="eyebrow">Software Engineer at Robonito</p>
+        <p class="eyebrow">Software Engineer · Backend &amp; Distributed Systems</p>
         <h1>Mohd Rashid</h1>
-        <p class="lede">I work on backend systems and AI agents.</p>
+        <p class="lede">I build backend and distributed systems.</p>
       </div>
     </section>
 
+    <!-- Every section below uses the same layout: numbered heading on the left, content on the right. -->
     <div class="container sections">
-      <!-- Updates -->
       <section class="section" id="updates" aria-labelledby="updates-title">
         <header class="section-head">
           <h2 id="updates-title">Recently</h2>
+          <p class="section-sub">Latest projects and milestones.</p>
         </header>
-        <div class="section-body"><ol class="updates" id="updates-list"></ol></div>
+        <div class="section-body" id="updates-list"></div>
       </section>
 
-      <!-- Experience -->
       <section class="section" id="experience" aria-labelledby="experience-title">
         <header class="section-head">
           <h2 id="experience-title">Experience</h2>
-          <p class="section-sub">Where I've worked and studied, and the tools I reach for.</p>
+          <p class="section-sub">Where I've worked and studied, and the tools I use.</p>
         </header>
-        <div class="section-body split">
-          <div id="experience-list"></div>
-          <div id="skills"></div>
-        </div>
+        <div class="section-body" id="experience-list"></div>
       </section>
 
-      <!-- Projects -->
       <section class="section" id="projects" aria-labelledby="projects-title">
         <header class="section-head">
           <h2 id="projects-title">Selected work</h2>
-          <p class="section-sub">Systems I've built to understand how things work under the hood.</p>
-          <a class="view-all" id="projects-all" href="projects.html">All projects <span class="count"></span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <p class="section-sub">Open-source projects, featured first.</p>
+          <a class="view-all" id="projects-all" href="projects.html">All projects <span class="count"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </header>
         <div class="section-body" id="projects-grid"></div>
       </section>
 
-      <!-- Writing -->
       <section class="section" id="writing" aria-labelledby="writing-title">
         <header class="section-head">
           <h2 id="writing-title">Writing</h2>
-          <p class="section-sub">Notes and deep-dives on engineering, systems and AI.</p>
-          <a class="view-all" id="writing-all" href="writing.html" hidden>All articles <span class="count"></span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <p class="section-sub">Articles on backend engineering, systems and AI, published on Substack.</p>
+          <a class="view-all" id="writing-all" href="writing.html" hidden>All articles <span class="count"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </header>
         <div class="section-body" id="writing-list"></div>
       </section>
 
-      <!-- Problem solving -->
       <section class="section" id="problem-solving" aria-labelledby="cp-title">
         <header class="section-head">
           <h2 id="cp-title">Problem solving</h2>
-          <p class="section-sub">Competitive programming keeps the fundamentals sharp.</p>
+          <p class="section-sub">Algorithm practice on LeetCode and AtCoder.</p>
         </header>
-        <div class="section-body"><div class="cp-grid" id="cp-grid"></div></div>
+        <div class="section-body" id="cp-list"></div>
       </section>
 
-      <!-- Hackathons (hidden automatically while the list in data.js is empty) -->
+      <!-- Hidden automatically while the list in data.js is empty -->
       <section class="section" id="hackathons" aria-labelledby="hackathons-title">
         <header class="section-head">
           <h2 id="hackathons-title">Hackathons</h2>
+          <p class="section-sub">Events and what I built.</p>
         </header>
-        <div class="section-body"><ol class="entries" id="hackathon-list"></ol></div>
+        <div class="section-body" id="hackathon-list"></div>
+      </section>
+
+      <section class="section" id="contact" aria-labelledby="contact-title">
+        <header class="section-head">
+          <h2 id="contact-title">Contact</h2>
+          <p class="section-sub">Email is the best way to reach me.</p>
+        </header>
+        <div class="section-body" id="contact-list">
+          <p><a href="mailto:mohdrashidalam786@gmail.com">mohdrashidalam786@gmail.com</a></p>
+        </div>
       </section>
     </div>
-
-    <!-- Contact -->
-    <section class="contact container" id="contact" aria-labelledby="contact-title">
-      <div class="contact-card" id="contact-card">
-        <h2 id="contact-title">Contact</h2>
-        <p><a href="mailto:mohdrashidalam786@gmail.com">mohdrashidalam786@gmail.com</a></p>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer" id="site-footer"></footer>
