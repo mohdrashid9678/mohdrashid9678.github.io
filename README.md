@@ -32,9 +32,10 @@ Edit `assets/js/data.js`; every section is driven from it. Search for `TODO` to 
 ## Layout rules
 
 Every home section uses the same structure, so spacing and alignment stay identical:
-`section.section` → `header.section-head` (number, title, one-line note) + `div.section-body`.
+`section.section` → `header.section-head` (number, title, one-line note) on top, then
+`div.section-body` below. Headings and content start at the same left edge as the intro.
 Lists are `ul.rows` of `li.row` (fixed-width key column + body); projects are `.card`s.
-Every link uses the same style: accent colour + underline. Buttons are the only exception.
+Every link uses the same style: text colour + underline, accent colour on hover. Buttons are the only exception.
 
 ## Run locally
 

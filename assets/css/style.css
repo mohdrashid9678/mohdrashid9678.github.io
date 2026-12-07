@@ -4,9 +4,10 @@
  * with a single accent, hairline rules and generous whitespace.
  *
  * Consistency rules (keep these when editing):
- *  - Every home section uses the same grid: numbered heading left, content right.
+ *  - Every home section is stacked the same way: numbered heading on top,
+ *    content below, both starting at the container's left edge.
  *  - Every list uses .rows (key column + content), every card uses .card.
- *  - Every link looks like a link: accent colour + underline, no hover needed.
+ *  - Every link looks the same: text colour + underline, accent colour on hover.
  *    Only buttons (.btn), the brand and the nav are exempt.
  *  - Spacing comes from the --space-* scale; radius from --radius.
  * ========================================================================== */
@@ -34,7 +35,6 @@
   --maxw: 1120px;
   --gutter: 20px;
   --radius: 12px;
-  --head-col: 230px;   /* section heading column */
   --key-col: 150px;    /* row key column (dates, labels) */
   --space-1: 8px;
   --space-2: 16px;
@@ -87,16 +87,17 @@ body > main { flex: 1 0 auto; }
 
 ::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 
-/* Links: always visibly links. */
+/* Links: same colour as the text around them, underlined; accent on hover. */
 a {
-  color: var(--link);
+  color: inherit;
+  cursor: pointer;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
-  text-decoration-color: color-mix(in srgb, var(--link) 45%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent);
   transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
-a:hover { text-decoration-color: currentColor; }
+a:hover { color: var(--link); text-decoration-color: currentColor; }
 
 strong { font-weight: 600; color: var(--ink); }
 img { max-width: 100%; display: block; }
@@ -298,15 +299,20 @@ p { text-wrap: pretty; }
 /* ---------------------------------------------------------- SECTIONS */
 .sections { counter-reset: section; border-top: 1px solid var(--rule); }
 .section {
-  display: grid;
-  grid-template-columns: var(--head-col) minmax(0, 1fr);
-  gap: var(--space-5);
   padding: var(--section-pad) 0;
   border-top: 1px solid var(--rule);
   counter-increment: section;
 }
 .sections > .section:first-child { border-top: 0; }
-.section-head { position: sticky; top: 96px; align-self: start; }
+/* Heading on top, content below; "view all" sits at the right of the heading. */
+.section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-3);
+  align-items: end;
+  margin-bottom: var(--space-4);
+}
+.section-head > * { grid-column: 1; }
 .section-head h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 40px; line-height: 1.05; letter-spacing: -0.015em; }
 .section-head h2::before {
   content: counter(section, decimal-leading-zero);
@@ -317,8 +323,9 @@ p { text-wrap: pretty; }
   letter-spacing: 0.08em;
   color: var(--accent);
 }
-.section-sub { margin: 12px 0 0; max-width: 28ch; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
-.view-all { display: inline-flex; align-items: center; gap: 6px; margin-top: var(--space-2); font-size: 14px; font-weight: 500; }
+.section-sub { margin: 12px 0 0; max-width: 60ch; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
+.view-all { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; white-space: nowrap; }
+.section-head .view-all { grid-column: 2; grid-row: 1 / span 2; justify-self: end; }
 .view-all .count { font-family: var(--mono); font-size: 12px; }
 .view-all svg { width: 15px; height: 15px; transition: transform 0.2s ease; }
 .view-all:hover svg { transform: translateX(3px); }
@@ -339,11 +346,11 @@ p { text-wrap: pretty; }
 .row.current .row-key::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: currentColor; vertical-align: 2px; }
 .row.soon .row-key { color: var(--accent); }
 .row-body { min-width: 0; }
-.row-body > p { margin: 0; font-size: 15px; color: var(--ink-2); }
+.row-body > p { margin: 0; max-width: 80ch; font-size: 15px; color: var(--ink-2); }
 .row-body h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.45; color: var(--ink); }
-.row-body .row-note { margin-top: 4px; font-size: 14px; color: var(--muted); }
+.row-body .row-note { margin-top: 4px; max-width: 80ch; font-size: 14px; color: var(--muted); }
 .row-body .tags { margin-top: 12px; }
-.row-points { margin: 12px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 14.5px; }
+.row-points { margin: 12px 0 0; max-width: 84ch; padding-left: 18px; color: var(--ink-2); font-size: 14.5px; }
 .row-points li { margin: 5px 0; }
 .row-points li::marker { color: var(--faint); }
 .row-body > p.inline-list { display: flex; flex-wrap: wrap; row-gap: 2px; }
@@ -480,9 +487,6 @@ button.tag[aria-pressed="true"] span { color: color-mix(in srgb, var(--bg) 65%, 
 /* --------------------------------------------------------- RESPONSIVE */
 @media (max-width: 1000px) {
   :root { --section-pad: 60px; }
-  .section { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
-  .section-head { position: static; }
-  .section-sub { max-width: 60ch; }
 }
 
 @media (max-width: 860px) {
@@ -524,6 +528,8 @@ button.tag[aria-pressed="true"] span { color: color-mix(in srgb, var(--bg) 65%, 
   .facts dt { padding-top: 0; }
   .feature h3 { font-size: 30px; }
   .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .section-head { grid-template-columns: minmax(0, 1fr); }
+  .section-head .view-all { grid-column: 1; grid-row: auto; justify-self: start; margin-top: var(--space-2); }
   .page-head { padding-top: 48px; }
 }
 
@@ -536,6 +542,5 @@ button.tag[aria-pressed="true"] span { color: color-mix(in srgb, var(--bg) 65%, 
 @media print {
   .site-header, .to-top, .site-footer, .theme-toggle, .hero-actions, .copy-btn { display: none !important; }
   .reveal { opacity: 1; transform: none; }
-  .section-head { position: static; }
   .card { break-inside: avoid; }
 }
